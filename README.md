@@ -60,6 +60,33 @@ Command line, with the same CSV format as the originals:
 build/natucpp tests/data/run_unseen.csv --volume 400 --condition bra --adult -o out.csv
 ```
 
+## Speed
+
+About 290 times faster than NatuPy, and the same speed as NatuRust. All three print identical results.
+
+| | NatuPy | NatuRust | NatuCpp |
+|---|---|---|---|
+| One step, 400 mL `none`, 60 Hz | 608 µs | not measured | 2.08 µs |
+| Crowd of 1,000 people, 1 thread | not measured | 4.30 ms per frame | 4.24 ms per frame |
+| Crowd of 5,000 people, 4 threads | not measured | 6.24 ms | 6.08 ms |
+| Crowd of 8,000 people, 8 threads | not measured | 5.71 ms | 5.70 ms |
+| People in one 60 fps frame (16.7 ms), 1 thread | not measured | 3,328 to 3,840 | 3,840 to 3,968 |
+| People in one 60 fps frame (16.7 ms), 8 threads | not measured | 23,552 to 24,576 | 22,528 to 23,552 |
+
+- One person is two models, left and right. This is the time for the 19 points only, without mesh vertices or rendering.
+- Measured on 30 December 2026 on an Apple M5 Max with macOS 27.3, Apple clang 21, rustc 1.101.0 and Python 3.9.6, with
+  other programs running. The small differences between NatuRust and NatuCpp are within the noise.
+- Crowd rows: each program's own `crowd` example, run in turns. Time per frame is the median of 5 runs of 239 frames;
+  the largest crowds are the range of 3 searches.
+- Identical results: the CSV output of the three command lines, in 144 runs over all 36 cases and two motions.
+
+To measure on your machine:
+
+```bash
+build/crowd --adult --people 1000 --threads 1
+build/crowd --adult --find-max --threads 8
+```
+
 ## Differences from the originals
 
 Results are the same. Invalid input is handled as in NatuRust, which is stricter than NatuPy: `dt` over 3600 s,
